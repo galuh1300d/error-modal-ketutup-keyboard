@@ -1,73 +1,130 @@
-import React, {Component} from 'react'
-import { Scene, Router, Actions, Stack } from 'react-native-router-flux'
-import { Text, View, Image, TouchableOpacity, TouchableWithoutFeedback, Modal, TouchableHighlight, TextInput, KeyboardAvoidingView } from 'react-native'
-import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view'
-import Home from './komponen/Home'
-import Coba from './komponen/Coba'
-import { Drawer } from 'native-base'
+import React, { Component } from 'react'
+import {
+  Text,
+  View,
+  TouchableOpacity,
+  Modal,
+  TextInput,
+  Keyboard,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  StyleSheet,
+} from 'react-native'
 import BootstrapStyleSheet from 'react-native-bootstrap-styles'
 
 const bootstrapStyleSheet = new BootstrapStyleSheet()
-const s = styles = bootstrapStyleSheet.create()
+const s = bootstrapStyleSheet.create()
+
+const inputStyle = [
+  s.formControl,
+  s.mb3,
+  {
+    borderWidth: 1,
+    borderColor: 'gray',
+  },
+]
 
 export default class App extends Component {
-
   state = {
     modalVisible: false,
-  };
+    email: '',
+    password: '',
+  }
 
-  setModalVisible = (visible) => {
-    this.setState({modalVisible: visible});    
+  openModal = () => this.setState({ modalVisible: true })
+
+  closeModal = () => {
+    Keyboard.dismiss()
+    this.setState({ modalVisible: false })
   }
 
   render() {
     return (
-      <View style={[{marginTop: 22}, s.justifyContentCenter, s.alignItemsCenter, s.h100, s.bgSuccess]}>
-      <Modal
-        animationType="none"
-        transparent={true}
-        visible={this.state.modalVisible}>
-        <KeyboardAwareScrollView>
-        <View style={[{marginTop: 22}, s.justifyContentCenter, s.alignItemsCenter, s.h100, s.bgSuccess]}>
-        <TouchableOpacity 
-          onPress={() => this.setModalVisible(false)}
-          style={[{marginTop: 22}, s.h100, s.justifyContentCenter, s.alignItemsCenter]}
-        >
-          <TouchableWithoutFeedback>
-            <View style={[s.bgWhite, s.w75, {borderRadius: 25, height: '40%'}]}>
-              <View style={[s.mx3, s.mt4]}>
-                <Text style={[s.h5, s.ml3, s.mb3, s.textSecondary]}>Login</Text>
-                <TextInput 
-                  style={[s.formControl, s.mb3, 
-                  {borderRightWidth: 1, borderLeftWidth: 1, borderTopWidth: 1,  borderBottomWidth: 1, borderBottomColor: 'gray', borderLeftColor: 'gray', borderTopColor: 'gray', borderRightColor: 'gray'
-                  }]} placeholder='Email' 
-                />
-                <TextInput style={[s.formControl, s.mb2, 
-                  {borderRightWidth: 1, borderLeftWidth: 1, borderTopWidth: 1,  borderBottomWidth: 1, borderBottomColor: 'gray', borderLeftColor: 'gray', borderTopColor: 'gray', borderRightColor: 'gray'
-                  }]} placeholder='Password' 
-                />
-                <TouchableOpacity>
-                  <Text style={[s.h6, s.mt1, s.textSecondary, s.textRight]}>Lupa Password</Text>
-                </TouchableOpacity>
-                <TouchableOpacity style={[s.btn, s.btnPrimary, s.mt5]}>
-                  <Text style={[s.textWhite, s.textCenter]}>Login</Text>
-                </TouchableOpacity>
-              </View>
-            </View>
-          </TouchableWithoutFeedback>
-        </TouchableOpacity>
-        </View>
-        </KeyboardAwareScrollView>
-      </Modal>
+      <View style={[s.justifyContentCenter, s.alignItemsCenter, s.h100, s.bgSuccess]}>
+        <Modal
+          animationType="fade"
+          transparent={true}
+          visible={this.state.modalVisible}
+          onRequestClose={this.closeModal}>
+          <View style={styles.modalRoot}>
+            {/*
+              The backdrop is a sibling of the card instead of an ancestor, so a
+              press inside the card can no longer bubble up and dismiss the modal
+              while the user is typing.
+            */}
+            <TouchableOpacity
+              testID="modal-backdrop"
+              activeOpacity={1}
+              style={StyleSheet.absoluteFill}
+              onPress={this.closeModal}
+            />
+            <KeyboardAvoidingView
+              pointerEvents="box-none"
+              style={styles.modalRoot}
+              behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+              <ScrollView
+                keyboardShouldPersistTaps="handled"
+                contentContainerStyle={styles.modalContent}>
+                <View testID="modal-card" style={[s.bgWhite, s.w75, styles.card]}>
+                  <View style={[s.mx3, s.mt4]}>
+                    <Text style={[s.h5, s.ml3, s.mb3, s.textSecondary]}>Login</Text>
+                    <TextInput
+                      testID="input-email"
+                      style={inputStyle}
+                      placeholder="Email"
+                      keyboardType="email-address"
+                      autoCapitalize="none"
+                      value={this.state.email}
+                      onChangeText={(email) => this.setState({ email })}
+                    />
+                    <TextInput
+                      testID="input-password"
+                      style={[inputStyle, s.mb2]}
+                      placeholder="Password"
+                      secureTextEntry
+                      value={this.state.password}
+                      onChangeText={(password) => this.setState({ password })}
+                    />
+                    <TouchableOpacity>
+                      <Text style={[s.h6, s.mt1, s.textSecondary, s.textRight]}>Lupa Password</Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                      testID="submit-login"
+                      style={[s.btn, s.btnPrimary, s.mt5]}
+                      onPress={this.closeModal}>
+                      <Text style={[s.textWhite, s.textCenter]}>Login</Text>
+                    </TouchableOpacity>
+                  </View>
+                </View>
+              </ScrollView>
+            </KeyboardAvoidingView>
+          </View>
+        </Modal>
 
-      <TouchableHighlight
-        style={[s.btn, s.btnPrimary, {width: 150}]}
-        onPress={() => {
-          this.setModalVisible(true);
-        }}>
-        <Text style={[s.textWhite, s.textCenter]}>Show Modal</Text>
-      </TouchableHighlight>
-    </View>
+        <TouchableOpacity
+          testID="show-modal"
+          style={[s.btn, s.btnPrimary, { width: 150 }]}
+          onPress={this.openModal}>
+          <Text style={[s.textWhite, s.textCenter]}>Show Modal</Text>
+        </TouchableOpacity>
+      </View>
     )
   }
 }
+
+const styles = StyleSheet.create({
+  modalRoot: {
+    flex: 1,
+  },
+  modalContent: {
+    flexGrow: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingVertical: 24,
+  },
+  card: {
+    borderRadius: 25,
+    paddingBottom: 24,
+  },
+})
